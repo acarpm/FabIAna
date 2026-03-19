@@ -1,0 +1,299 @@
+/*
+╔══════════════════════════════════════════════════════════════╗
+║  layout.css  ·  FluxChat                                    ║
+║  ─────────────────────────────────────────────────────────  ║
+║  App-specific layout. Not part of the reusable design kit.  ║
+║  Copy tokens.css + components.css for other projects.       ║
+╚══════════════════════════════════════════════════════════════╝
+*/
+
+/* ── App shell: sidebar | main ─────────────────────────────*/
+.shell {
+  display: flex;
+  height: 100%;
+  position: relative;
+  z-index: 1;   /* sits above .orb elements (z-index:0) */
+}
+
+/* ── Sidebar ───────────────────────────────────────────────*/
+#sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(13,14,15, 0.74);
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  border-right: 1px solid var(--glass-border);
+  transition: width var(--dur-base) var(--ease), min-width var(--dur-base) var(--ease);
+}
+#sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+  min-width: var(--sidebar-w-collapsed);
+}
+
+/* Hide text when collapsed — opacity so the layout stays stable */
+#sidebar.collapsed .logo-name,
+#sidebar.collapsed .new-chat-label,
+#sidebar.collapsed .nav-label,
+#sidebar.collapsed .section-label,
+#sidebar.collapsed .conv-title,
+#sidebar.collapsed .conv-meta {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Logo row — also the collapse trigger */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  border-bottom: 1px solid var(--glass-border);
+  cursor: pointer;
+  user-select: none;
+  transition: background var(--transition);
+}
+.sidebar-logo:hover { background: var(--glass-hover); }
+
+.logo-mark {
+  width:28px; height:28px; min-width:28px;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  display: grid; place-items: center;
+  font-size: 13px; color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 0 22px var(--accent-glow);
+  transition: box-shadow var(--transition);
+}
+.sidebar-logo:hover .logo-mark { box-shadow: 0 0 32px var(--accent-glow); }
+
+.logo-name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semi);
+  white-space: nowrap;
+  transition: opacity var(--transition);
+}
+
+/* New chat button */
+.new-chat-wrap {
+  padding: var(--sp-3) var(--sp-2) var(--sp-2);
+}
+.new-chat-wrap .btn { width: 100%; overflow: hidden; }
+
+/* Nav section */
+.sidebar-nav { padding: var(--sp-2) 0 var(--sp-1); }
+
+/* Section divider label */
+.section-label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  white-space: nowrap;
+  transition: opacity var(--transition);
+}
+
+/* Scrollable recent conversations */
+.conv-list { flex: 1; overflow-y: auto; }
+
+.conv-item {
+  padding: var(--sp-2) var(--sp-3);
+  margin: 2px var(--sp-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  overflow: hidden;
+  transition: background var(--transition);
+}
+.conv-item:hover  { background: var(--glass-hover); }
+.conv-item.active { background: var(--glass-active); }
+
+.conv-title {
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: color var(--transition), opacity var(--transition);
+}
+.conv-item:hover .conv-title,
+.conv-item.active .conv-title  { color: var(--text-1); }
+
+.conv-meta {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  margin-top: 1px;
+  transition: opacity var(--transition);
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  border-top: 1px solid var(--glass-border);
+  padding: var(--sp-2);
+}
+
+
+/* ── Main area ──────────────────────────────────────────────*/
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+
+/* ── Topbar ─────────────────────────────────────────────────*/
+#topbar {
+  height: var(--topbar-h);
+  min-height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 0 var(--sp-5);
+  background: rgba(13,14,15, 0.60);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+}
+.topbar-title { font-size:var(--text-sm); font-weight:var(--weight-medium); color:var(--text-2); flex:1; }
+.topbar-end   { display:flex; align-items:center; gap:var(--sp-2); }
+
+
+/* ── Pages ──────────────────────────────────────────────────*/
+.page { display:none; flex:1; flex-direction:column; overflow:hidden; }
+.page.active { display:flex; animation:page-up 0.20s var(--ease); }
+
+/* Scrollable wrapper for Settings / Database / History */
+.page-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-8) var(--sp-8) var(--sp-8);
+  max-width: var(--content-w);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.page-heading { font-size:var(--text-xl); font-weight:var(--weight-semi); margin-bottom:var(--sp-1); }
+.page-sub     { font-size:var(--text-sm); color:var(--text-2); margin-bottom:var(--sp-6); }
+
+
+/* ── Chat page ──────────────────────────────────────────────*/
+#messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-6) 0 var(--sp-2);
+  scroll-behavior: smooth;
+}
+
+/* Empty / welcome state */
+.empty-state {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: var(--sp-8);
+  gap: var(--sp-3);
+}
+.empty-icon {
+  font-size: 38px;
+  color: var(--accent);
+  animation: icon-pulse 3.5s ease-in-out infinite;
+}
+@keyframes icon-pulse {
+  0%,100% { text-shadow:0 0 18px var(--accent-glow); opacity:0.8; }
+  50%      { text-shadow:0 0 40px var(--accent-glow); opacity:1;   }
+}
+.empty-state h3 { font-size:var(--text-lg); font-weight:var(--weight-medium); color:var(--text-2); }
+.empty-state p  { font-size:var(--text-sm); color:var(--text-3); max-width:300px; }
+
+
+/* ── Chat input bar ─────────────────────────────────────────*/
+.input-bar {
+  padding: var(--sp-3) var(--sp-6) var(--sp-5);
+  display: flex; justify-content: center;
+}
+.input-bar-inner { max-width:var(--content-w); width:100%; }
+
+.input-box {
+  background: rgba(255,255,255, 0.042);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
+  transition: border-color var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease);
+}
+.input-box:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-glass), var(--shadow-md);
+}
+
+#chat-input {
+  width: 100%;
+  background: transparent; border: none;
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  resize: none; outline: none;
+  max-height: 160px; min-height: 22px;
+}
+#chat-input::placeholder { color: var(--text-3); }
+
+.input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--sp-2);
+}
+
+/* Model status pill */
+.model-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-full);
+  padding: 3px var(--sp-3);
+  font-size: var(--text-xs); font-family: var(--font-mono);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.model-pill:hover { background:var(--glass-hover); border-color:var(--accent-border); }
+
+.status-dot {
+  width:5px; height:5px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: dot-pulse 2.8s infinite;
+}
+@keyframes dot-pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+.input-hint { text-align:center; font-size:var(--text-xs); color:var(--text-3); margin-top:var(--sp-2); }
+
+
+/* ── Database toolbar ───────────────────────────────────────*/
+.db-bar {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin-bottom: var(--sp-4); flex-wrap: wrap;
+}
+.db-bar .input { flex:1; min-width:180px; }
+
+
+/* ── History grid ───────────────────────────────────────────*/
+.h-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+  gap: var(--sp-3);
+}
+
+
+/* ── Mobile ─────────────────────────────────────────────────*/
+@media (max-width: 640px) {
+  #sidebar { position:absolute; height:100%; z-index:50; box-shadow:4px 0 30px rgba(0,0,0,0.4); }
+  .h-grid  { grid-template-columns:1fr; }
+  .page-scroll { padding:var(--sp-5) var(--sp-4) var(--sp-8); }
+  .input-bar   { padding:var(--sp-2) var(--sp-4) var(--sp-4); }
+}
