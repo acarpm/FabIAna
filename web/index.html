@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FabIAna</title>
+
+  <!--
+    CSS load order matters.
+    1. tokens.css     → design variables (colors, fonts, spacing)
+    2. components.css → reusable building blocks (buttons, cards, etc.)
+    3. layout.css     → app shell (sidebar, topbar, pages)
+  -->
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="layout.css">
+</head>
+<body>
+  <!-- ============= Bandeau 'en cours de dev' à enlevé quand code fini ==================== -->
+  <div class="dev-overlay">
+    <div class="dev-overlay-box">
+      <span class="dev-overlay-icon">🚧</span>
+      <p class="dev-overlay-title">En construction</p>
+      <p class="dev-overlay-sub">Cette fonctionnalité est indisponible pour le moment.</p>
+    </div>
+  </div>
+  <!-- ===================================================================================== -->
+
+
+  <!-- Decorative depth orbs (see components.css §1) -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- ══ APP SHELL ══════════════════════════════════════════ -->
+  <div class="shell">
+
+    <!-- ══ SIDEBAR ════════════════════════════════════════ -->
+    <nav id="sidebar">
+
+      <!-- Clicking this collapses / expands the sidebar -->
+      <div class="sidebar-logo" id="sidebar-toggle" title="Collapse sidebar">
+        <div class="logo-mark">✦</div>
+        <span class="logo-name">FabIAna</span>
+      </div>
+
+      <!-- New chat -->
+      <div class="new-chat-wrap">
+        <button class="btn btn-primary" id="new-chat-btn">
+          <span>＋</span>
+          <span class="new-chat-label">Nouveau Chat</span>
+        </button>
+      </div>
+
+      <!-- Navigation -->
+      <div class="sidebar-nav">
+        <div class="nav-item active" data-page="chat">
+          <span class="nav-icon">◉</span>
+          <span class="nav-label">Chat</span>
+        </div>
+        <div class="nav-item" data-page="history">
+          <span class="nav-icon">◷</span>
+          <span class="nav-label">Historique</span>
+        </div>
+        <div class="nav-item" data-page="database">
+          <span class="nav-icon">⬡</span>
+          <span class="nav-label">Base de données</span>
+        </div>
+        <div class="nav-item" data-page="settings">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Paramètre</span>
+        </div>
+      </div>
+
+      <!-- Recent conversations (filled by JS) -->
+      <div class="section-label">Récent</div>
+      <div class="conv-list" id="conv-list"></div>
+
+      <!-- Footer -->
+      <div class="sidebar-footer">
+        <div class="nav-item">
+          <span class="nav-icon">◎</span>
+          <span class="nav-label">Compte</span>
+        </div>
+      </div>
+
+    </nav>
+    <!-- /sidebar -->
+
+
+    <!-- ══ MAIN ════════════════════════════════════════════ -->
+    <div id="main">
+
+      <!-- Topbar -->
+      <header id="topbar">
+        <span class="topbar-title" id="topbar-title">Chat</span>
+        <div class="topbar-end">
+          <span class="badge badge-accent" id="topbar-model" style="font-family:var(--font-mono)">gpt-4o</span>
+          <button class="btn btn-icon" id="btn-export" title="Export chat">↑</button>
+          <button class="btn btn-icon" id="btn-clear"  title="Clear chat">⌫</button>
+        </div>
+      </header>
+
+
+      <!-- ── PAGE: CHAT ──────────────────────────────── -->
+      <div class="page active" id="page-chat">
+
+        <!-- Message list — JS appends .bubble-wrap divs here -->
+        <div id="messages">
+          <!-- Welcome state shown when no messages exist -->
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon">✦</div>
+            <h3>A quoi tu penses ?</h3>
+            <p>Ton LLM est en ligne et ta base de données est connectée.</p>
+            <div class="chips" style="margin-top:var(--sp-2)">
+              <button class="chip" data-suggestion="Summarize the latest database entries">Resume la DB</button>
+              <button class="chip" data-suggestion="What models are available?">Modèles disponible</button>
+              <button class="chip" data-suggestion="Help me write a SQL query">Ecrire du SQL</button>
+              <button class="chip" data-suggestion="Analyze recent conversation trends">Trends</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input bar -->
+        <div class="input-bar">
+          <div class="input-bar-inner">
+            <div class="input-box">
+              <textarea id="chat-input" rows="1" placeholder="Message FluxChat…"></textarea>
+              <div class="input-row">
+                <div class="model-pill" id="model-pill">
+                  <span class="status-dot"></span>
+                  <span id="model-label">gpt-4o</span>
+                </div>
+                <div style="display:flex;gap:var(--sp-2);align-items:center">
+                  <button class="btn btn-primary btn-icon" id="send-btn" title="Send  (Enter)">↑</button>
+                </div>
+              </div>
+            </div>
+            <div class="input-hint">Entrée pour envoyer &nbsp;·&nbsp; Shift+Entrée pour une nouvelle ligne</div>
+          </div>
+        </div>
+
+      </div><!-- /page-chat -->
+
+      <!-- ── PAGE: SETTINGS ──────────────────────────── -->
+      <div class="page" id="page-settings">
+        <div class="page-scroll">
+          <h1 class="page-heading">Paramètres</h1>
+          <p  class="page-sub">Configure ton LLM connection et tes preferences.</p>
+
+          <!-- API -->
+          <div class="card">
+            <div class="card-title">API Connection</div>
+            <div class="card-row">
+              <div><p class="row-label">Endpoint</p><p class="row-desc">Base URL of your LLM API</p></div>
+              <input class="input" type="text" id="s-endpoint" value="http://localhost:8000/v1">
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">API Key</p><p class="row-desc">Bearer authentication token</p></div>
+              <input class="input" type="password" id="s-key" placeholder="sk-…">
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Status</p><p class="row-desc" id="conn-status">Not tested</p></div>
+              <button class="btn btn-ghost" id="test-btn">Test connection</button>
+            </div>
+          </div>
+
+          <!-- Model -->
+          <div class="card">
+            <div class="card-title">Model</div>
+            <div class="card-row">
+              <div><p class="row-label">Active model</p><p class="row-desc">Used for all chat messages</p></div>
+              <select class="input" id="s-model">
+                <option value="gpt-4o">gpt-4o</option>
+                <option value="gpt-4-turbo">gpt-4-turbo</option>
+                <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+                <option value="claude-3-opus">claude-3-opus</option>
+                <option value="claude-3-sonnet">claude-3-sonnet</option>
+                <option value="mistral-large">mistral-large</option>
+                <option value="llama-3-70b">llama-3-70b</option>
+              </select>
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Temperature</p><p class="row-desc">Creativity (0 = precise, 2 = wild)</p></div>
+              <div class="slider-row">
+                <input type="range" class="slider" id="s-temp" min="0" max="2" step="0.05" value="0.7">
+                <span class="slider-value" id="s-temp-val">0.70</span>
+              </div>
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Max tokens</p><p class="row-desc">Max length of each reply</p></div>
+              <input class="input input-sm" type="number" id="s-max-tokens" value="2048">
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">System prompt</p><p class="row-desc">Global instruction for the model</p></div>
+              <button class="btn btn-ghost" id="edit-prompt-btn">Edit prompt</button>
+            </div>
+          </div>
+
+          <!-- Database -->
+          <div class="card">
+            <div class="card-title">Database</div>
+            <div class="card-row">
+              <div><p class="row-label">Connection URL</p><p class="row-desc">PostgreSQL / MySQL / SQLite</p></div>
+              <input class="input" type="text" id="s-db-url" value="postgresql://localhost:5432/mydb">
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Inject DB context</p><p class="row-desc">Add schema summary to prompts</p></div>
+              <label class="toggle">
+                <input type="checkbox" id="s-db-inject" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Query row limit</p><p class="row-desc">Max rows returned per query</p></div>
+              <input class="input input-sm" type="number" id="s-query-limit" value="100">
+            </div>
+          </div>
+
+          <!-- Interface -->
+          <div class="card">
+            <div class="card-title">Interface</div>
+            <div class="card-row">
+              <div><p class="row-label">Stream responses</p><p class="row-desc">Show tokens as they arrive</p></div>
+              <label class="toggle">
+                <input type="checkbox" id="s-stream" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Save history</p><p class="row-desc">Persist conversations in browser</p></div>
+              <label class="toggle">
+                <input type="checkbox" id="s-save-history" checked>
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+            <div class="card-row">
+              <div><p class="row-label">Show token count</p><p class="row-desc">Display usage under each message</p></div>
+              <label class="toggle">
+                <input type="checkbox" id="s-show-tokens">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="save-btn">Save settings</button>
+
+        </div>
+      </div><!-- /page-settings -->
+
+
+      <!-- ── PAGE: DATABASE ──────────────────────────── -->
+      <div class="page" id="page-database">
+        <div class="page-scroll">
+          <h1 class="page-heading">Database</h1>
+          <p  class="page-sub">Browse and edit records in your connected database.</p>
+
+          <div class="db-bar">
+            <input class="input" type="text" id="db-search" placeholder="Search records…">
+            <select class="input" id="table-select" style="min-width:160px;flex:0">
+              <option value="conversations">conversations</option>
+              <option value="messages">messages</option>
+              <option value="documents">documents</option>
+              <option value="users">users</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="db-add-btn">+ Add</button>
+            <button class="btn btn-ghost  btn-sm" id="db-refresh-btn">↻ Refresh</button>
+            <button class="btn btn-ghost  btn-sm" id="db-export-btn">↓ CSV</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead id="db-thead"></thead>
+              <tbody id="db-tbody"></tbody>
+            </table>
+            <div class="pagination">
+              <span id="db-count" class="page-count"></span>
+              <div  id="page-btns" class="page-btns"></div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /page-database -->
+
+
+      <!-- ── PAGE: HISTORY ───────────────────────────── -->
+      <div class="page" id="page-history">
+        <div class="page-scroll">
+          <h1 class="page-heading">History</h1>
+          <p  class="page-sub">Browse and resume past conversations.</p>
+
+          <div class="filter-tabs" id="history-filters">
+            <button class="tab active" data-filter="all">All</button>
+            <button class="tab" data-filter="chat">Chats</button>
+            <button class="tab" data-filter="db">DB Sessions</button>
+            <button class="tab" data-filter="today">Today</button>
+            <button class="tab" data-filter="week">This week</button>
+          </div>
+
+          <div class="h-grid" id="history-grid"></div>
+        </div>
+      </div><!-- /page-history -->
+
+    </div><!-- /main -->
+  </div><!-- /shell -->
+
+
+  <!-- ══ MODAL (shared, generic) ════════════════════════════ -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal">
+      <p class="modal-title" id="modal-title"></p>
+      <p class="modal-sub"   id="modal-sub"></p>
+      <div id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost"   id="modal-cancel">Annuler</button>
+        <button class="btn btn-primary" id="modal-save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOASTS ══════════════════════════════════════════════ -->
+  <div id="toasts"></div>
+
+  <!-- App logic -->
+  <script src="app.js"></script>
+
+</body>
+</html>
